@@ -1,0 +1,123 @@
+# ============================================================
+# 森林防火智能监测运维系统 - 配置文件
+# ============================================================
+
+system:
+  name: "森林防火智能监测运维系统"
+  version: "1.0.0"
+  data_dir: "./data"
+  log_dir: "./logs"
+  db_path: "./data/forest_fire.db"
+
+# 数据采集配置
+collection:
+  interval_seconds: 5          # 采集间隔（秒）
+  weather_enabled: true        # 气象采集开关
+  soil_enabled: true           # 土壤采集开关
+  video_enabled: true          # 视频采集开关（模拟）
+
+# 气象站配置
+weather:
+  station_id: "WS-FOREST-001"
+  location: "大兴安岭3号瞭望塔"
+  latitude: 52.15
+  longitude: 123.80
+  altitude: 820                  # 海拔(m)
+  # 传感器正常范围
+  temp_range: [-30, 50]          # 温度范围(℃)
+  humidity_range: [0, 100]       # 湿度范围(%)
+  wind_speed_max: 60             # 最大风速(m/s)
+  pressure_range: [850, 1100]    # 气压范围(hPa)
+
+# 土壤传感器配置
+soil:
+  station_id: "SS-FOREST-001"
+  depth_layers: [5, 15, 30]      # 监测深度(cm)
+  moisture_range: [0, 100]       # 湿度范围(%)
+
+# 烟火识别配置
+detection:
+  confidence_threshold: 0.65     # 识别置信度阈值
+  smoke_threshold: 0.60          # 烟雾判定阈值
+  fire_threshold: 0.70           # 火焰判定阈值
+  frame_interval: 2              # 帧分析间隔(秒)
+  # 模拟数据生成概率（用于演示）
+  smoke_probability: 0.05        # 出现疑似烟雾的概率
+  fire_probability: 0.01         # 出现疑似火焰的概率
+
+# 火险评估配置
+risk_assessment:
+  # 连续无雨日阈值
+  dry_days_low: 3
+  dry_days_medium: 7
+  dry_days_high: 15
+  dry_days_extreme: 25
+  # 各因子权重
+  weights:
+    temperature: 0.20
+    humidity: 0.20
+    wind_speed: 0.15
+    dry_days: 0.25
+    soil_moisture: 0.15
+    detection: 0.05
+  # 火险等级阈值 (FRI 指数)
+  fri_thresholds:
+    level_1: 2     # 低
+    level_2: 5     # 中
+    level_3: 10    # 高
+    level_4: 20    # 很高
+    # > 20 = 极高
+
+# 告警配置
+alerts:
+  cooldown_seconds: 120         # 同类型告警冷却时间(秒)
+  escalation_interval: 1800     # 告警升级间隔(秒)
+  levels:
+    blue:
+      name: "关注"
+      color: "#2196F3"
+      description: "常规监测状态，关注天气变化"
+    yellow:
+      name: "预警"
+      color: "#FFEB3B"
+      description: "中度火险，加强监测频次"
+    orange:
+      name: "警戒"
+      color: "#FF9800"
+      description: "高火险，通知值班人员就位"
+    red:
+      name: "危险"
+      color: "#F44336"
+      description: "极高火险，启动应急响应预案"
+
+# 自动响应配置
+response:
+  enabled: true
+  actions:
+    level_orange:
+      - "通知值班人员就位"
+      - "加强监测频次至每60秒"
+      - "检查消防水源与设备"
+    level_red:
+      - "启动应急指挥中心"
+      - "通知消防部门待命"
+      - "广播火险预警"
+      - "封闭高风险林区入口"
+    fire_detected:
+      - "触发火灾警报"
+      - "通知消防部门立即出警"
+      - "启动自动喷淋系统"
+      - "锁定火点坐标并上报"
+      - "通知周边居民疏散"
+
+# 报告配置
+reports:
+  output_dir: "./reports"
+  daily_time: "18:00"
+  weekly_day: 6    # 周日=0, 周六=6
+
+# Web服务配置
+web:
+  host: "0.0.0.0"
+  port: 5000
+  debug: false
